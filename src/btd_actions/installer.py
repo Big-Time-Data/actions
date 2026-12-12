@@ -48,6 +48,41 @@ class ReleaseInstaller:
             raise ActionError(f"list the releases of {self.repo}: HTTP {exc.status}") from None
         raise ActionError(f"version must be latest, vX.Y.Z or a major such as v0, got '{version}'")
 
+    def resolve_prefixed(self, version: str, prefix: str) -> str:
+        """latest, <prefix>X.Y.Z, X.Y.Z, or a major such as v0, from the <prefix> tags only.
+
+        It never reads /releases/latest: the repo can hold releases of other tools.
+        """
+        version = version.strip() or "latest"
+        exact = Version.parse(version)
+        if exact and exact.prefix in ("", prefix):
+            return prefix + exact.number
+        major = re.fullmatch(r"v(\d+)", version)
+        if version != "latest" and not major:
+            raise ActionError(f"version must be latest, {prefix}X.Y.Z, X.Y.Z or a major such as v0, got '{version}'")
+        matches = [
+            v
+            for v in (Version.parse(str(r.get("tag_name"))) for r in self._releases() if not r.get("draft") and not r.get("prerelease"))
+            if v and v.prefix == prefix and v.channel == "stable" and (not major or v.major == int(major[1]))
+        ]
+        if not matches:
+            raise ActionError(f"no release of {self.repo} matches {prefix} {version}")
+        return max(matches, key=lambda v: v.key).tag
+
+    def _releases(self) -> list[dict]:
+        """Read every page of /releases, until a page is empty."""
+        releases: list[dict] = []
+        page = 1
+        try:
+            while True:
+                batch = self._api(f"/releases?per_page=100&page={page}")
+                if not batch:
+                    return releases
+                releases.extend(batch)
+                page += 1
+        except HttpError as exc:
+            raise ActionError(f"list the releases of {self.repo}: HTTP {exc.status}") from None
+
     def asset(self) -> str:
         system = platform.system().lower()
         machine = platform.machine().lower()
