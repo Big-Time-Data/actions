@@ -201,6 +201,8 @@ The releases come from [Big-Time-Data/homebrew-tools](https://github.com/Big-Tim
 
 ## dce
 
+Use `data-context-engine/actions/dce@v1` for new jobs: see [data-context-engine/actions](https://github.com/data-context-engine/actions#dce). This path continues to work and installs the same releases. It gets no new input.
+
 This action runs the same steps as `dce context build --publish` on a laptop:
 
 1. Install the `dce` release and check its checksum.
@@ -224,11 +226,11 @@ This action runs the same steps as `dce context build --publish` on a laptop:
           DCE_EVAL: ${{ secrets.DCE_EVAL }}
 ```
 
-`dce setup ci add` writes this job for you. Set `publish: false` on pull requests to build and see the diff without a publish.
+`dce setup ci add` writes the job for you, with the new action. Set `publish: false` on pull requests to build and see the diff without a publish.
 
 The `@v1` ref selects the version of this repo, not the `dce` release. The `version` input selects the `dce` release. Pin it to `dce-vX.Y.Z` for builds that you can repeat.
 
-The `dce` releases have tags `dce-vX.Y.Z`. They are never the GitHub "Latest" release of the repo. So `latest` is the highest stable `dce-v` release, and the action never reads the GitHub "Latest" release.
+The `dce` releases have tags `dce-vX.Y.Z`. `latest` is the highest stable `dce-v` release. The action does not read the GitHub "Latest" release.
 
 | Input | Default | Description |
 | --- | --- | --- |
@@ -245,7 +247,7 @@ The `dce` releases have tags `dce-vX.Y.Z`. They are never the GitHub "Latest" re
 
 Outputs: `version`, `artifact`, `diff_file`.
 
-The releases come from [Big-Time-Data/homebrew-tools](https://github.com/Big-Time-Data/homebrew-tools/releases).
+The releases come from [data-context-engine/homebrew-tap](https://github.com/data-context-engine/homebrew-tap/releases).
 
 ## Versions
 
